@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0f">
+<title>Dein geheimes Superpower</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  :root {
+    --bg:#0a0a0f; --bg2:#111118; --bg3:#1a1a28;
+    --gold:#f5c842; --gold2:#ff9c3a;
+    --text:#f0f0f8; --muted:#666680;
+    --border:rgba(255,255,255,0.08);
+  }
+
+  html, body {
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;
+    min-height:100vh; overflow-x:hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:24px 20px; opacity:0;
+    animation:fadeIn 0.5s ease forwards;
+    max-width:480px; margin:0 auto;
+  }
+  @keyframes fadeIn { to { opacity:1; } }
+  .screen.out { animation:fadeOut 0.3s ease forwards; }
+  @keyframes fadeOut { to { opacity:0; transform:translateY(-20px); } }
+
+  /* ── INTRO ── */
+  .glow-ring {
+    width:120px; height:120px; border-radius:50%;
+    background:linear-gradient(135deg,#f5c842,#ff9c3a,#a855f7);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:28px; position:relative;
+    box-shadow:0 0 60px rgba(245,200,66,0.4);
+    animation:pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{box-shadow:0 0 60px rgba(245,200,66,0.4);}
+    50%{box-shadow:0 0 100px rgba(245,200,66,0.7),0 0 40px rgba(168,85,247,0.4);}
+  }
+  .glow-ring-inner {
+    width:106px; height:106px; border-radius:50%;
+    background:var(--bg); display:flex; align-items:center;
+    justify-content:center; font-size:52px;
+  }
+  h1 {
+    font-size:28px; font-weight:900; text-align:center;
+    background:linear-gradient(135deg,#f5c842,#ff9c3a);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text; line-height:1.2; margin-bottom:14px;
+  }
+  .subtitle {
+    font-size:15px; color:var(--muted); text-align:center;
+    line-height:1.6; max-width:300px; margin-bottom:36px;
+  }
+  .stat-row {
+    display:flex; gap:20px; margin-bottom:36px;
+  }
+  .stat { text-align:center; }
+  .stat-num { font-size:22px; font-weight:800; color:var(--gold); }
+  .stat-lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    width:100%; padding:17px; border:none; border-radius:16px;
+    background:linear-gradient(135deg,#f5c842,#ff9c3a);
+    color:#000; font-size:16px; font-weight:800;
+    cursor:pointer; letter-spacing:0.3px;
+    transition:transform 0.15s, box-shadow 0.15s;
+    box-shadow:0 8px 30px rgba(245,200,66,0.35);
+  }
+  .btn-primary:active { transform:scale(0.97); }
+
+  .btn-secondary {
+    width:100%; padding:15px; border:1px solid var(--border);
+    border-radius:16px; background:transparent;
+    color:var(--muted); font-size:14px; cursor:pointer;
+    margin-top:12px; transition:border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:active { border-color:var(--gold); color:var(--gold); }
+
+  /* ── PROGRESS ── */
+  .progress-wrap { width:100%; margin-bottom:28px; }
+  .progress-info {
+    display:flex; justify-content:space-between;
+    font-size:12px; color:var(--muted); margin-bottom:8px;
+  }
+  .progress-bar {
+    width:100%; height:4px; background:var(--bg3);
+    border-radius:10px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; border-radius:10px;
+    background:linear-gradient(90deg,#f5c842,#ff9c3a);
+    transition:width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── QUESTION ── */
+  .question-emoji { font-size:48px; margin-bottom:16px; text-align:center; }
+  .question-text {
+    font-size:20px; font-weight:700; text-align:center;
+    line-height:1.4; margin-bottom:28px; max-width:340px;
+  }
+  .answers { width:100%; display:flex; flex-direction:column; gap:10px; }
+  .answer-btn {
+    width:100%; padding:16px 18px; border:1.5px solid var(--border);
+    border-radius:14px; background:var(--bg2); color:var(--text);
+    font-size:14px; font-weight:500; text-align:left;
+    cursor:pointer; line-height:1.4;
+    transition:border-color 0.15s, background 0.15s, transform 0.1s;
+    display:flex; align-items:center; gap:12px;
+  }
+  .answer-btn .ans-dot {
+    width:22px; height:22px; border-radius:50%;
+    border:1.5px solid var(--muted); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; color:var(--muted);
+    transition:all 0.15s;
+  }
+  .answer-btn:active { transform:scale(0.98); }
+  .answer-btn.selected {
+    border-color:var(--gold); background:rgba(245,200,66,0.08);
+  }
+  .answer-btn.selected .ans-dot {
+    background:var(--gold); border-color:var(--gold); color:#000;
+  }
+  .answer-btn.correct {
+    border-color:#3ddc84; background:rgba(61,220,132,0.08);
+    pointer-events:none;
+  }
+
+  /* ── RESULT ── */
+  .result-badge {
+    width:130px; height:130px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:64px; margin-bottom:20px;
+    position:relative; animation:reveal 0.8s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes reveal {
+    from{transform:scale(0) rotate(-180deg);opacity:0}
+    to{transform:scale(1) rotate(0deg);opacity:1}
+  }
+  .result-badge::before {
+    content:''; position:absolute; inset:-4px; border-radius:50%;
+    background:linear-gradient(135deg,var(--sp-color),var(--sp-color2,#ff9c3a));
+    z-index:-1; animation:spin 4s linear infinite;
+  }
+  .result-badge::after {
+    content:''; position:absolute; inset:0; border-radius:50%;
+    background:var(--bg); z-index:-1; margin:4px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .result-title {
+    font-size:13px; font-weight:700; text-transform:uppercase;
+    letter-spacing:2px; color:var(--muted); margin-bottom:8px;
+    text-align:center;
+  }
+  .result-name {
+    font-size:32px; font-weight:900; text-align:center;
+    margin-bottom:6px;
+  }
+  .result-tagline {
+    font-size:15px; color:var(--muted); text-align:center;
+    margin-bottom:20px; font-style:italic;
+  }
+  .result-desc {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:16px; padding:18px; font-size:14px;
+    line-height:1.7; color:#c0c0d8; text-align:center;
+    margin-bottom:16px;
+  }
+
+  /* ── TRAITS ── */
+  .traits { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:24px; }
+  .trait {
+    padding:6px 14px; border-radius:20px; font-size:12px;
+    font-weight:700; border:1px solid;
+  }
+
+  /* ── FAMOUS ── */
+  .famous {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:14px; padding:14px 18px; width:100%;
+    margin-bottom:20px; text-align:center;
+  }
+  .famous-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+  .famous-names { font-size:14px; font-weight:600; }
+
+  /* ── SHARE CARD ── */
+  .share-card {
+    width:100%; background:linear-gradient(135deg,var(--bg2),var(--bg3));
+    border:1px solid var(--border); border-radius:20px;
+    padding:20px; text-align:center; margin-bottom:16px;
+    position:relative; overflow:hidden;
+  }
+  .share-card::before {
+    content:''; position:absolute; top:-50%; right:-30%;
+    width:200px; height:200px; border-radius:50%;
+    background:radial-gradient(circle,rgba(245,200,66,0.12),transparent);
+    pointer-events:none;
+  }
+  .share-tag { font-size:11px; color:var(--muted); margin-top:6px; }
+
+  /* ── STATS ── */
+  .result-stats {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:8px; width:100%; margin-bottom:20px;
+  }
+  .rs-card {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:12px; padding:12px 8px; text-align:center;
+  }
+  .rs-val { font-size:20px; font-weight:800; }
+  .rs-lbl { font-size:9px; color:var(--muted); text-transform:uppercase; margin-top:2px; letter-spacing:0.4px; }
+
+  .divider {
+    width:100%; height:1px; background:var(--border);
+    margin:8px 0 20px;
+  }
+
+  /* ── COPY BTN ── */
+  .copy-hint { font-size:12px; color:var(--muted); text-align:center; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: INTRO -->
+<div class="screen" id="s-intro">
+  <div class="glow-ring"><div class="glow-ring-inner">⚡</div></div>
+  <h1>Entdecke dein geheimes Superpower</h1>
+  <p class="subtitle">8 Fragen — 3 Minuten — dein einzigartiges Talent, das die meisten Menschen an dir übersehen</p>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num">8</div><div class="stat-lbl">Superpowers</div></div>
+    <div class="stat"><div class="stat-num">3 Min</div><div class="stat-lbl">Dauer</div></div>
+    <div class="stat"><div class="stat-num">94%</div><div class="stat-lbl">Treffer</div></div>
+  </div>
+  <button class="btn-primary" onclick="startQuiz()">⚡ Jetzt herausfinden</button>
+  <button class="btn-secondary" onclick="startQuiz()">Kostenlos & anonym</button>
+</div>
+
+<!-- SCREEN 2: QUIZ -->
+<div class="screen" id="s-quiz" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="q-label">Frage 1 von 8</span>
+      <span id="q-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="question-emoji" id="q-emoji">🤔</div>
+  <div class="question-text" id="q-text">Frage lädt...</div>
+  <div class="answers" id="q-answers"></div>
+</div>
+
+<!-- SCREEN 3: RESULT -->
+<div class="screen" id="s-result" style="display:none">
+  <div class="result-badge" id="r-badge">⚡</div>
+  <div class="result-title">Dein Superpower</div>
+  <div class="result-name" id="r-name">—</div>
+  <div class="result-tagline" id="r-tagline">—</div>
+  <div class="result-stats">
+    <div class="rs-card"><div class="rs-val" id="r-pct" style="color:var(--gold)">—</div><div class="rs-lbl">Seltenheit</div></div>
+    <div class="rs-card"><div class="rs-val" id="r-str">—</div><div class="rs-lbl">Stärke</div></div>
+    <div class="rs-card"><div class="rs-val" id="r-match">—</div><div class="rs-lbl">Match</div></div>
+  </div>
+  <div class="result-desc" id="r-desc">—</div>
+  <div class="traits" id="r-traits"></div>
+  <div class="famous" id="r-famous">
+    <div class="famous-label">Bekannte mit diesem Superpower</div>
+    <div class="famous-names" id="r-famous-names">—</div>
+  </div>
+  <div class="share-card">
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Mein Superpower</div>
+    <div style="font-size:26px;font-weight:900" id="r-share-name">—</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:4px" id="r-share-tag">—</div>
+    <div class="share-tag">superpower-test.netlify.app</div>
+  </div>
+  <button class="btn-primary" onclick="shareResult()">📤 Ergebnis teilen</button>
+  <button class="btn-secondary" onclick="restartQuiz()">🔄 Nochmal machen</button>
+  <div class="copy-hint" id="copy-hint"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    emoji:"🔥",
+    text:"Du siehst ein Problem — was ist dein erster Instinkt?",
+    answers:[
+      {text:"Ich sehe sofort 3 mögliche Lösungen", type:"executor"},
+      {text:"Ich frage mich, was dahintersteckt", type:"analyst"},
+      {text:"Ich kenne jemanden, der das lösen kann", type:"connector"},
+      {text:"Ich stelle mir vor, wie es in 5 Jahren aussieht", type:"visionary"},
+    ]
+  },
+  {
+    emoji:"👥",
+    text:"Was sagen deine Freunde über dich?",
+    answers:[
+      {text:'"Der, der immer Dinge erledigt"', type:"executor"},
+      {text:'"Der mit den verrückten Ideen"', type:"creator"},
+      {text:'"Der, auf den man sich immer verlassen kann"', type:"protector"},
+      {text:'"Der, der den ganzen Raum aufweckt"', type:"catalyst"},
+    ]
+  },
+  {
+    emoji:"💭",
+    text:"Wann bist du im absoluten Flow-Zustand?",
+    answers:[
+      {text:"Wenn ich eine Vision klar vor mir sehe", type:"visionary"},
+      {text:"Wenn ich komplexe Muster erkenne", type:"analyst"},
+      {text:"Wenn ich etwas Neues erschaffe", type:"creator"},
+      {text:"Wenn ich anderen helfe zu wachsen", type:"healer"},
+    ]
+  },
+  {
+    emoji:"⚡",
+    text:"Was nervt dich am meisten?",
+    answers:[
+      {text:"Wenn Dinge unnötig langsam vorankommen", type:"executor"},
+      {text:"Wenn Menschen oberflächlich denken", type:"analyst"},
+      {text:"Wenn jemand sein Potenzial verschwendet", type:"catalyst"},
+      {text:"Wenn gute Ideen nicht umgesetzt werden", type:"visionary"},
+    ]
+  },
+  {
+    emoji:"🎯",
+    text:"Welche Rolle nimmst du in einer Gruppe automatisch ein?",
+    answers:[
+      {text:"Ich verbinde die richtigen Menschen miteinander", type:"connector"},
+      {text:"Ich sorge dafür, dass alles läuft", type:"executor"},
+      {text:"Ich bringe neue Ideen, die alle überraschen", type:"creator"},
+      {text:"Ich sorge dafür, dass alle sich wohlfühlen", type:"protector"},
+    ]
+  },
+  {
+    emoji:"🌙",
+    text:"Womit beschäftigst du dich, wenn du frei wählen kannst?",
+    answers:[
+      {text:"Systeme, Strategien, wie die Welt funktioniert", type:"analyst"},
+      {text:"Neue Projekte starten und Ideen testen", type:"creator"},
+      {text:"Gespräche mit interessanten Menschen", type:"connector"},
+      {text:"Anderen helfen, ihre Probleme zu lösen", type:"healer"},
+    ]
+  },
+  {
+    emoji:"🏆",
+    text:"Wie reagierst du auf Rückschläge?",
+    answers:[
+      {text:"Ich analysiere was schiefgelaufen ist", type:"analyst"},
+      {text:"Ich finde einen neuen Weg — sofort", type:"executor"},
+      {text:"Ich sehe das große Bild — das hier ist nur ein Schritt", type:"visionary"},
+      {text:"Ich motiviere andere, nicht aufzugeben", type:"catalyst"},
+    ]
+  },
+  {
+    emoji:"✨",
+    text:"Was würdest du tun, wenn Geld keine Rolle spielt?",
+    answers:[
+      {text:"Dinge aufbauen, die Millionen Menschen helfen", type:"visionary"},
+      {text:"Kreieren, erschaffen, Kunst oder Produkte", type:"creator"},
+      {text:"Menschen zusammenbringen und Netzwerke aufbauen", type:"connector"},
+      {text:"Menschen coachen und transformieren", type:"healer"},
+    ]
+  },
+];
+
+const SUPERPOWERS = {
+  visionary:{
+    name:"Der Visionär",
+    emoji:"🔮",
+    tagline:"Du siehst, was andere noch nicht sehen können",
+    desc:"Du hast die seltene Fähigkeit, die Zukunft zu antizipieren, bevor sie eintrifft. Während andere im Heute denken, lebst du bereits im Morgen. Dein Superpower ist es, Muster und Möglichkeiten zu erkennen, die für andere unsichtbar sind.",
+    traits:["Zukunftsorientiert","Strategisch","Inspirierend","Mutig"],
+    traitColor:"#a855f7",
+    traitColor2:"#7c3aed",
+    famous:"Steve Jobs · Elon Musk · Leonardo da Vinci",
+    rarity:"Top 8%",
+    strength:"⚡⚡⚡⚡",
+    match:"97%",
+    color:"#a855f7",
+    color2:"#7c3aed"
+  },
+  analyst:{
+    name:"Der Analytiker",
+    emoji:"🧠",
+    tagline:"Du siehst die Wahrheit hinter der Oberfläche",
+    desc:"Dein Gehirn ist eine Supercomputer. Du erkennst Muster und Zusammenhänge, die andere komplett übersehen. Fakten, Logik und tiefes Verstehen sind deine Waffen. Menschen vertrauen dir, weil du immer den klarsten Blick hast.",
+    traits:["Tiefgründig","Präzise","Logisch","Zuverlässig"],
+    traitColor:"#4a9eff",
+    traitColor2:"#2563eb",
+    famous:"Mark Zuckerberg · Warren Buffett · Marie Curie",
+    rarity:"Top 12%",
+    strength:"⚡⚡⚡⚡",
+    match:"95%",
+    color:"#4a9eff",
+    color2:"#2563eb"
+  },
+  executor:{
+    name:"Der Executor",
+    emoji:"⚡",
+    tagline:"Du machst, während andere noch reden",
+    desc:"Während andere planen, handelst du bereits. Dein Superpower ist pure Ausführungskraft — du verwandelst Ideen in Realität schneller als jeder andere. Kein Chaos ist dir zu groß, kein Problem unlösbar. Du bist der Motor.",
+    traits:["Entschlossen","Schnell","Fokussiert","Ergebnisorientiert"],
+    traitColor:"#ff9c3a",
+    traitColor2:"#f5c842",
+    famous:"Jeff Bezos · Cristiano Ronaldo · Napoleon",
+    rarity:"Top 15%",
+    strength:"⚡⚡⚡⚡⚡",
+    match:"98%",
+    color:"#ff9c3a",
+    color2:"#f5c842"
+  },
+  creator:{
+    name:"Der Creator",
+    emoji:"🎨",
+    tagline:"Du erschaffst Dinge, die vorher nicht existierten",
+    desc:"Dein Kopf produziert ununterbrochen neue Ideen, Konzepte und Visionen. Du bist der Mensch, der in einem leeren Raum eine Welt sieht. Kreativität ist nicht dein Hobby — sie ist dein Betriebssystem.",
+    traits:["Kreativ","Original","Visionär","Mutig"],
+    traitColor:"#3ddc84",
+    traitColor2:"#059669",
+    famous:"Kanye West · Walt Disney · Nikola Tesla",
+    rarity:"Top 11%",
+    strength:"⚡⚡⚡⚡",
+    match:"96%",
+    color:"#3ddc84",
+    color2:"#059669"
+  },
+  connector:{
+    name:"Der Connector",
+    emoji:"🌐",
+    tagline:"Du bringst die richtigen Menschen zusammen",
+    desc:"Du bist das unsichtbare Netz, das Menschen verbindet. Dein Superpower liegt nicht in dem, was du weißt — sondern in dem, wen du kennst und wie du Brücken baust. In jedem Raum erkennst du sofort, wer zusammengehört.",
+    traits:["Empathisch","Vernetzt","Charismatisch","Vertrauenswürdig"],
+    traitColor:"#f5c842",
+    traitColor2:"#f59e0b",
+    famous:"Oprah Winfrey · Richard Branson · Barack Obama",
+    rarity:"Top 9%",
+    strength:"⚡⚡⚡⚡",
+    match:"94%",
+    color:"#f5c842",
+    color2:"#f59e0b"
+  },
+  protector:{
+    name:"Der Protector",
+    emoji:"🛡️",
+    tagline:"Menschen fühlen sich bei dir sicher",
+    desc:"Du bist derjenige, dem alle vertrauen. Dein Superpower ist absolute Verlässlichkeit kombiniert mit tiefer Loyalität. In einer Welt voller Wankelmut bist du der Fels. Menschen suchen dich instinktiv, wenn sie Schutz und Stabilität brauchen.",
+    traits:["Loyal","Verlässlich","Stark","Fürsorglich"],
+    traitColor:"#ff5c5c",
+    traitColor2:"#dc2626",
+    famous:"Kobe Bryant · Angela Merkel · Marcus Aurelius",
+    rarity:"Top 13%",
+    strength:"⚡⚡⚡⚡",
+    match:"93%",
+    color:"#ff5c5c",
+    color2:"#dc2626"
+  },
+  catalyst:{
+    name:"Der Catalyst",
+    emoji:"🔥",
+    tagline:"Du zündest das Feuer in anderen",
+    desc:"Du hast die Fähigkeit, Menschen zu aktivieren. Ein Gespräch mit dir reicht, um jemanden aus monatelanger Stagnation zu holen. Deine Energie ist ansteckend, deine Worte bleiben hängen. Du bist der Funke, aus dem Bewegungen entstehen.",
+    traits:["Energetisch","Inspirierend","Mutig","Einflussreich"],
+    traitColor:"#ff7c3a",
+    traitColor2:"#ea580c",
+    famous:"Tony Robbins · Muhammad Ali · Martin Luther King",
+    rarity:"Top 7%",
+    strength:"⚡⚡⚡⚡⚡",
+    match:"97%",
+    color:"#ff7c3a",
+    color2:"#ea580c"
+  },
+  healer:{
+    name:"Der Healer",
+    emoji:"💫",
+    tagline:"Du siehst das Potenzial in jedem Menschen",
+    desc:"Dein Superpower ist emotionale Tiefe und die Fähigkeit, Menschen zu transformieren. Du spürst, was andere fühlen, bevor sie es selbst aussprechen. In deiner Anwesenheit wachsen Menschen über sich hinaus — weil du an sie glaubst, bevor sie es selbst tun.",
+    traits:["Einfühlsam","Weise","Geduldig","Transformierend"],
+    traitColor:"#c084fc",
+    traitColor2:"#9333ea",
+    famous:"Nelson Mandela · Mother Teresa · Carl Jung",
+    rarity:"Top 10%",
+    strength:"⚡⚡⚡⚡",
+    match:"95%",
+    color:"#c084fc",
+    color2:"#9333ea"
+  },
+};
+
+let scores = {};
+let currentQ = 0;
+
+function startQuiz() {
+  scores = {};
+  currentQ = 0;
+  showScreen('s-quiz');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  ['s-intro','s-quiz','s-result'].forEach(s => {
+    const el = document.getElementById(s);
+    el.style.display = s === id ? 'flex' : 'none';
+    if(s === id) { el.style.opacity=0; setTimeout(()=>el.style.opacity=1,50); }
+  });
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const pct = Math.round((currentQ / QUESTIONS.length) * 100);
+
+  document.getElementById('q-label').textContent = `Frage ${currentQ+1} von ${QUESTIONS.length}`;
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-emoji').textContent = q.emoji;
+  document.getElementById('q-text').textContent = q.text;
+
+  const container = document.getElementById('q-answers');
+  container.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.answers.forEach((a, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<div class="ans-dot">${labels[i]}</div><span>${a.text}</span>`;
+    btn.onclick = () => selectAnswer(a.type, btn);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(type, btn) {
+  // Prevent double click
+  document.querySelectorAll('.answer-btn').forEach(b => b.onclick = null);
+  btn.classList.add('selected');
+
+  scores[type] = (scores[type] || 0) + 1;
+
+  setTimeout(() => {
+    currentQ++;
+    if(currentQ < QUESTIONS.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 400);
+}
+
+function showResult() {
+  // Find winner
+  let topType = Object.keys(scores).reduce((a,b) => scores[a]>scores[b]?a:b);
+  const sp = SUPERPOWERS[topType];
+
+  document.getElementById('progress-fill').style.width = '100%';
+
+  // Badge
+  const badge = document.getElementById('r-badge');
+  badge.textContent = sp.emoji;
+  badge.style.setProperty('--sp-color', sp.color);
+  badge.style.setProperty('--sp-color2', sp.color2);
+
+  document.getElementById('r-name').textContent = sp.name;
+  document.getElementById('r-name').style.background = `linear-gradient(135deg,${sp.color},${sp.color2})`;
+  document.getElementById('r-name').style.webkitBackgroundClip = 'text';
+  document.getElementById('r-name').style.webkitTextFillColor = 'transparent';
+  document.getElementById('r-tagline').textContent = '"' + sp.tagline + '"';
+  document.getElementById('r-desc').textContent = sp.desc;
+  document.getElementById('r-pct').textContent = sp.rarity;
+  document.getElementById('r-pct').style.color = sp.color;
+  document.getElementById('r-str').textContent = sp.strength;
+  document.getElementById('r-match').textContent = sp.match;
+  document.getElementById('r-famous-names').textContent = sp.famous;
+  document.getElementById('r-share-name').textContent = sp.emoji + ' ' + sp.name;
+  document.getElementById('r-share-tag').textContent = '"' + sp.tagline + '"';
+
+  // Traits
+  const traitsEl = document.getElementById('r-traits');
+  traitsEl.innerHTML = '';
+  sp.traits.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'trait';
+    span.textContent = t;
+    span.style.color = sp.traitColor;
+    span.style.borderColor = sp.traitColor + '40';
+    span.style.background = sp.traitColor + '18';
+    traitsEl.appendChild(span);
+  });
+
+  showScreen('s-result');
+}
+
+function shareResult() {
+  const name = document.getElementById('r-name').textContent;
+  const tagline = document.getElementById('r-share-tag').textContent;
+  const text = `⚡ Ich habe mein geheimes Superpower entdeckt!\n\n${name}\n${tagline}\n\nFinde deins 👇\nhttps://superpower-test.netlify.app`;
+
+  if(navigator.share) {
+    navigator.share({ title:'Mein Superpower', text }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      document.getElementById('copy-hint').textContent = '✅ In Zwischenablage kopiert!';
+      setTimeout(()=>document.getElementById('copy-hint').textContent='', 3000);
+    });
+  }
+}
+
+function restartQuiz() {
+  scores = {};
+  currentQ = 0;
+  showScreen('s-intro');
+}
+</script>
+</body>
+</html>
